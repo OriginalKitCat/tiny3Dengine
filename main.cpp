@@ -23,6 +23,18 @@ typedef struct
     float x, y, z;
 } Point3D;
 
+const Point3D vs[] =
+{
+    {0.5, 0.5, 0.5},
+    {0.5, -0.5, 0.5},
+    {-0.5, 0.5, 0.5},
+    {-0.5, -0.5, 0.5},
+
+    {0.5, 0.5, 0},
+    {0.5, -0.5, 0},
+    {-0.5, 0.5, 0},
+    {-0.5, -0.5, 0}
+};
 
 // unsigned char img[outputHeight * outputWidth * 3];
 
@@ -70,20 +82,27 @@ Point2D Project3D(Point3D p) {
     };
 }
 
+
 void setup(void) {
     clearScreen();
     // drawBresenhamLine(1, 1, 90, 12);
     changePixelPoint2D(OnScreen(Project3D({0, 0.5, 3})), {255, 255, 255});
 }
 
+// dt = seconds since last frame, t = total seconds
 void update(float t) {
     clearScreen();
     float dt = 0;
-    Point3D p = {0, 0.5, 1 + t};
-    changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
+    // example: point orbiting in a circle
+    // Point3D p = { cosf(t) * 0.5f, sinf(t) * 0.5f, 3.0f };
+    for (int i = 0; i < sizeof(vs) / sizeof(vs[0]); i++) {
+        Point3D p = vs[i];
+        p.z += t;
+        changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
+    }
+    // Point3D p = {0.5, 0.5, 1 + t};
+    // changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
 }
-
-
 
 int main(int argc, char **argv) {
     SDL_Init(SDL_INIT_VIDEO);
