@@ -44,7 +44,9 @@ void clearScreen(void) {
 }
 
 void changePixel(int x, int y, Color c) {
-    img[y * outputWidth + x] = c;
+    if (x <= outputWidth && x >= 0 && y <= outputWidth && y >= 0) {
+        img[y * outputWidth + x] = c;
+    }
 }
 
 void changePixelPoint2D(Point2D p, Color c) {
@@ -77,18 +79,21 @@ Point2D OnScreen(Point2D p) {
 }
 
 Point2D Project3D(Point3D p) {
-    // if (p.z != 0) {
-    //     return {
-    //         p.x / p.z,
-    //         p.y / p.z
-    //     };
-    // }
     return {
         p.x / p.z,
         p.y / p.z
     };
 }
 
+Point3D rotateXZ(Point3D p, float angle) {
+    const float c = cos(angle);
+    const float s = sin(angle);
+    return {
+        p.x * c - p.z * s,
+        p.y,
+        p.x * s - p.z * c
+    };
+}
 
 void setup(void) {
     clearScreen();
@@ -96,21 +101,21 @@ void setup(void) {
     changePixelPoint2D(OnScreen(Project3D({0, 0.5, 3})), {255, 255, 255});
 }
 
-// dt = seconds since last frame, t = total seconds
 void update(float t) {
     clearScreen();
     float dt = 0;
-    // example: point orbiting in a circle
-    // Point3D p = { cosf(t) * 0.5f, sinf(t) * 0.5f, 3.0f };
+    float angle = 0;
     for (int i = 0; i < sizeof(vs) / sizeof(vs[0]); i++) {
         Point3D p = vs[i];
         p.z += t;
+        angle += 2*M_2_PI*t; 
         if (p.z > viewPointDepht) {
-            Point2D projected_p = Project3D(p);
-            if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
-                changePixelPoint2D(OnScreen(projected_p), (Color){100, 100, 255});
-            }
-            // changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
+            // Not neeeded anymore as now in ChangePixel() overflow is prevented but keeping that as maybe maybe need it later...
+            // Point2D projected_p = Project3D(p);
+            // if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
+            //     changePixelPoint2D(OnScreen(projected_p), (Color){100, 100, 255});
+            // }
+            changePixelPoint2D(OnScreen(Project3D(rotateXZ(p, angle))), (Color){100, 255, 50});
         }
         
     }
@@ -130,7 +135,7 @@ int main(int argc, char **argv) {
 
     int running = 1;
     Uint64 start = SDL_GetPerformanceCounter();
-    Uint64 freq = SDL_GetPerformanceFrequency();
+    Uint64 freq = SDL_GetPerformanceFrequency(); // dsfdsf
 
     while (running) {
         SDL_Event e;
