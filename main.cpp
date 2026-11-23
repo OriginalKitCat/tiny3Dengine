@@ -3,6 +3,7 @@
 
 #define outputHeight 100
 #define outputWidth 100
+#define viewPointDepht 0
 #define SCALE 6
 
 typedef struct {
@@ -76,6 +77,12 @@ Point2D OnScreen(Point2D p) {
 }
 
 Point2D Project3D(Point3D p) {
+    // if (p.z != 0) {
+    //     return {
+    //         p.x / p.z,
+    //         p.y / p.z
+    //     };
+    // }
     return {
         p.x / p.z,
         p.y / p.z
@@ -98,7 +105,14 @@ void update(float t) {
     for (int i = 0; i < sizeof(vs) / sizeof(vs[0]); i++) {
         Point3D p = vs[i];
         p.z += t;
-        changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
+        if (p.z > viewPointDepht) {
+            Point2D projected_p = Project3D(p);
+            if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
+                changePixelPoint2D(OnScreen(projected_p), (Color){100, 100, 255});
+            }
+            // changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
+        }
+        
     }
     // Point3D p = {0.5, 0.5, 1 + t};
     // changePixelPoint2D(OnScreen(Project3D(p)), (Color){100, 255, 50});
