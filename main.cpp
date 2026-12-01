@@ -24,6 +24,8 @@ typedef struct
     float x, y, z;
 } Point3D;
 
+float rot_angle = 12;
+
 const Point3D vs[] =
 {
     {0.5, 0.5, 0.5},
@@ -86,14 +88,24 @@ Point2D Project3D(Point3D p) {
 }
 
 Point3D rotateXZ(Point3D p, float angle) {
-    const float c = cos(angle);
-    const float s = sin(angle);
+    const float c = cosf(angle);
+    const float s = sinf(angle);
+
+    float x = p.x;
+    float z = p.z - 0.25f;
+
     return {
-        p.x * c - p.z * s,
+        x * c - z * s,
         p.y,
-        p.x * s - p.z * c
+        x * s + z * c + 0.25f
     };
+    // return {
+    //     p.x * c - p.z * s,
+    //     p.y,
+    //     p.x * s + p.z * c
+    // }; fdga 
 }
+
 
 void setup(void) {
     clearScreen();
@@ -104,18 +116,19 @@ void setup(void) {
 void update(float t) {
     clearScreen();
     float dt = 0;
-    float angle = 0;
+
     for (int i = 0; i < sizeof(vs) / sizeof(vs[0]); i++) {
         Point3D p = vs[i];
         p.z += t;
-        angle += 2*M_2_PI*t; 
+        // p.z = 14;
+        // angle += 2*M_PI*t;
         if (p.z > viewPointDepht) {
             // Not neeeded anymore as now in ChangePixel() overflow is prevented but keeping that as maybe maybe need it later...
             // Point2D projected_p = Project3D(p);
             // if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
             //     changePixelPoint2D(OnScreen(projected_p), (Color){100, 100, 255});
             // }
-            changePixelPoint2D(OnScreen(Project3D(rotateXZ(p, angle))), (Color){100, 255, 50});
+            changePixelPoint2D(OnScreen(Project3D(rotateXZ(p, rot_angle))), (Color){100, 255, 50});
         }
         
     }
