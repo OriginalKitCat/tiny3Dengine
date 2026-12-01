@@ -24,7 +24,7 @@ typedef struct
     float x, y, z;
 } Point3D;
 
-float rot_angle = 12;
+float rot_angle = 1.0;
 
 const Point3D vs[] =
 {
@@ -87,23 +87,36 @@ Point2D Project3D(Point3D p) {
     };
 }
 
-Point3D rotateXZ(Point3D p, float angle) {
+Point3D avragePoints(const Point3D points[]) {
+    int points_size = sizeof(points) / sizeof(points[0]);
+    float avr_x;
+    float avr_y;
+    float avr_z;
+    for (int i = 0; i > points_size; i++) {
+        avr_x += points[i].x;
+        avr_y += points[i].y;
+        avr_z += points[i].z;
+    }
+    return {
+        avr_x / points_size,
+        avr_y / points_size,
+        avr_z / points_size
+    };
+}
+
+Point3D rotateXZ(Point3D p, float angle, Point3D middle) { // ITS RADIANS NOT DEGREES
     const float c = cosf(angle);
     const float s = sinf(angle);
 
-    float x = p.x;
-    float z = p.z - 0.25f;
+    p.x += middle.x;
+    // p.y += middle.y;
+    p.z += middle.z;
 
     return {
-        x * c - z * s,
+        p.x * c - p.z * s + middle.x,
         p.y,
-        x * s + z * c + 0.25f
+        p.x * s + p.z * c + middle.z
     };
-    // return {
-    //     p.x * c - p.z * s,
-    //     p.y,
-    //     p.x * s + p.z * c
-    // }; fdga 
 }
 
 
@@ -128,7 +141,8 @@ void update(float t) {
             // if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
             //     changePixelPoint2D(OnScreen(projected_p), (Color){100, 100, 255});
             // }
-            changePixelPoint2D(OnScreen(Project3D(rotateXZ(p, rot_angle))), (Color){100, 255, 50});
+            changePixelPoint2D(OnScreen(Project3D(rotateXZ(p, rot_angle, avragePoints(vs)))), (Color){100, 255, 50});
+            
         }
         
     }
