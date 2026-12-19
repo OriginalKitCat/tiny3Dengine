@@ -1,5 +1,10 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <SDL2/SDL.h>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
 
 #define outputHeight 100
 #define outputWidth 100
@@ -33,26 +38,59 @@ const Point3D vs[] =
     {-0.5, 0.5, 0.5},
     {-0.5, -0.5, 0.5},
 
-    {0.5, 0.5, 0},
-    {0.5, -0.5, 0},
-    {-0.5, 0.5, 0},
-    {-0.5, -0.5, 0}
+    {0.5, 0.5, -0.5},
+    {0.5, -0.5, -0.5},
+    {-0.5, 0.5, -0.5},
+    {-0.5, -0.5, -0.5}
 };
 
-// unsigned char img[outputHeight * outputWidth * 3];
+Point3D currentObject[] = {};
 
 void clearScreen(void) {
     for (int i = 0; i < outputWidth * outputHeight; i++) img[i] = (Color){0, 0, 0};
 }
 
 void changePixel(int x, int y, Color c) {
-    if (x <= outputWidth && x >= 0 && y <= outputWidth && y >= 0) {
+    if (x < outputWidth && x >= 0 && y < outputHeight && y >= 0) {
         img[y * outputWidth + x] = c;
     }
 }
 
 void changePixelPoint2D(Point2D p, Color c) {
     changePixel(p.x, p.y, c);
+}
+
+Point3D* get_obj_data(const char* filename) {
+
+    std::ifstream input;
+	input.open(filename, std::ifstream::in);
+    if (input.fail())
+	{
+		return;
+	}
+
+    // std::ifstream model("placeholder.obj");
+    // if (!model.is_open()) {
+    //     std::cerr << "Failed to open OBJ file\n";
+    //     return {};
+    // }
+
+
+    // std::string line;
+    // while (std::getline(model, line)) {
+    //     std::istringstream iss(line);
+    //     std::string type;
+
+    //     iss >> type;
+
+    //     if (type == "v") {
+    //         Point3D vertex;
+    //         iss >> vertex.x >> vertex.y >> vertex.z;
+    //         // vertices.push_back(vertex);
+    //     }
+    // }
+
+    return {};//palceholder
 }
 
 void drawBresenhamLine(int x0, int y0, int x1, int y1) { // Took me some youtube tutorials to figure out
@@ -112,7 +150,7 @@ Point3D rotateXZ(Point3D p, float angle, Point3D middle) {
 
     return {
         x * c - z * s + middle.x,
-        p.y, // rotation is around the Y axis
+        p.y,
         x * s + z * c + middle.z
     };
 }
@@ -128,16 +166,16 @@ void setup(void) {
 void update(float t) {
     clearScreen();
     float dt = 0;
+    rot_angle = 0.3*M_PI*t;
+    int vs_size = sizeof(vs) / sizeof(vs[0]);
+    Point3D center = averagePoints(vs, vs_size);
+    center.z += t;
 
-    for (int i = 0; i < sizeof(vs) / sizeof(vs[0]); i++) {
+    for (int i = 0; i < vs_size; i++) {
         Point3D p = vs[i];
-        int vs_size = sizeof(vs) / sizeof(vs[0]);
         p.z += t;
-        Point3D center = averagePoints(vs, vs_size);
-        center.z += t;
-        // p.z = 14;
-        rot_angle += 0.0001*M_PI*t;
-        if (p.z > viewPointDepht) {
+
+        if (p.z > viewPointDepht + 0.1f) {
             // Not neeeded anymore as now in ChangePixel() overflow is prevented but keeping that as maybe maybe need it later...
             // Point2D projected_p = Project3D(p);
             // if (projected_p.x >= -1 && projected_p.x < 1 && projected_p.y > -1 && projected_p.y <= 1) {
