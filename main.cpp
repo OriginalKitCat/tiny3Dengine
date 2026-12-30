@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #define outputHeight 100
 #define outputWidth 100
@@ -60,37 +61,34 @@ void changePixelPoint2D(Point2D p, Color c) {
     changePixel(p.x, p.y, c);
 }
 
-Point3D* get_obj_data(const char* filename) {
+std::vector<Point3D> get_obj_data(const char* filename) {
 
-    std::ifstream input;
-	input.open(filename, std::ifstream::in);
+    std::string line;
+    std::vector<Point3D> vertices;
+    
+    std::ifstream input(filename);
     if (input.fail())
 	{
-		return;
+		return vertices;
 	}
 
-    // std::ifstream model("placeholder.obj");
-    // if (!model.is_open()) {
-    //     std::cerr << "Failed to open OBJ file\n";
-    //     return {};
-    // }
+    while (std::getline(input, line)) {
 
+        std::istringstream iss(line);
+        std::string type;
 
-    // std::string line;
-    // while (std::getline(model, line)) {
-    //     std::istringstream iss(line);
-    //     std::string type;
+        iss >> type; 
 
-    //     iss >> type;
+        if (type == "v") {
+            Point3D v;
 
-    //     if (type == "v") {
-    //         Point3D vertex;
-    //         iss >> vertex.x >> vertex.y >> vertex.z;
-    //         // vertices.push_back(vertex);
-    //     }
-    // }
+            if (iss >> v.x >> v.y >> v.z) {
+                vertices.push_back(v);
+            }
+        }
+    }
 
-    return {};//palceholder
+    return vertices;
 }
 
 void drawBresenhamLine(int x0, int y0, int x1, int y1) { // Took me some youtube tutorials to figure out
