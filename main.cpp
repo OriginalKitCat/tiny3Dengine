@@ -32,7 +32,7 @@ typedef struct
 
 float rot_angle = 1.0;
 
-const Point3D vs[] =
+const Point3D cube[] =
 {
     {0.5, 0.5, 0.5},
     {0.5, -0.5, 0.5},
@@ -163,6 +163,8 @@ void setup(void) {
 
 void update(float t) {
     clearScreen();
+    const Point3D* vs = cube;
+
     float dt = 0;
     rot_angle = 0.3*M_PI*t;
     int vs_size = sizeof(vs) / sizeof(vs[0]);
