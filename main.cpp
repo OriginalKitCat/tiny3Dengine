@@ -7,10 +7,10 @@
 #include <string>
 #include <vector>
 
-#define outputHeight 100
-#define outputWidth 100
+#define outputHeight 400
+#define outputWidth 400
 #define viewPointDepht 0
-#define SCALE 6
+#define SCALE 2
 
 typedef struct {
     unsigned char r, g, b;
@@ -109,6 +109,10 @@ void drawBresenhamLine(int x0, int y0, int x1, int y1) { // Took me some youtube
     }
 }
 
+void draw_polygon(const std::vector<Point3D>& points) {
+
+}
+
 Point2D OnScreen(Point2D p) {
     return {
         (p.x + 1) * outputWidth / 2,
@@ -161,13 +165,18 @@ void setup(void) {
     changePixelPoint2D(OnScreen(Project3D({0, 0.5, 3})), {255, 255, 255});
 }
 
+std::vector<Point3D> imported_obj;
+
 void update(float t) {
     clearScreen();
     const Point3D* vs = cube;
+    vs = imported_obj.data();
 
     float dt = 0;
     rot_angle = 0.3*M_PI*t;
-    int vs_size = sizeof(vs) / sizeof(vs[0]);
+    // int vs_size = sizeof(vs) / sizeof(vs[0]); // For arrays in the code
+    int vs_size = imported_obj.size(); // For imported array
+    if (vs_size == 0) return;
     Point3D center = averagePoints(vs, vs_size);
     center.z += t;
 
@@ -201,6 +210,7 @@ int main(int argc, char **argv) {
         SDL_TEXTUREACCESS_STREAMING, outputWidth, outputHeight);
 
     int running = 1;
+    imported_obj = get_obj_data("blender/low-poly-porsche.obj");
     Uint64 start = SDL_GetPerformanceCounter();
     Uint64 freq = SDL_GetPerformanceFrequency(); // dsfdsf
 
